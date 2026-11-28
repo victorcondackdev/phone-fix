@@ -4,6 +4,9 @@ on:
   push:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +25,11 @@ jobs:
         with:
           name: phone-fix-apk
           path: app/build/outputs/apk/release/*.apk
+      - name: Publicar release
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0-build${{ github.run_number }}
+          name: Phone Fix 1.0 (build ${{ github.run_number }})
+          make_latest: true
+          files: app/build/outputs/apk/release/app-release.apk
