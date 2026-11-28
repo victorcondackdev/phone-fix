@@ -285,10 +285,10 @@ fun StorageScreen(onBack: () -> Unit) {
     // categorias da barra
     val appsBytes = apps?.first
     val mediaTotals = scan?.totals ?: emptyMap()
-    val cats = buildList {
+    val cats: List<Pair<String, Long>> = buildList<Pair<String, Long>> {
         if (appsBytes != null) add("Apps" to appsBytes)
         mediaTotals.forEach { (k, v) -> add(k to v) }
-        val known = sumOf { it.second }
+        val known = fold(0L) { acc, p -> acc + p.second }
         add("Sistema e outros" to (space.used - known).coerceAtLeast(0))
     }
 
@@ -446,7 +446,7 @@ private fun StackBar(cats: List<Pair<String, Long>>, total: Long) {
             val w = if (total > 0) bytes.toFloat() / total else 0f
             if (w > 0.004f) Box(Modifier.weight(w).fillMaxHeight().background(catColors[name] ?: Muted))
         }
-        val usedFrac = cats.sumOf { it.second }.toFloat() / total.coerceAtLeast(1)
+        val usedFrac = cats.fold(0L) { acc, p -> acc + p.second }.toFloat() / total.coerceAtLeast(1)
         if (usedFrac < 0.996f) Spacer(Modifier.weight(1f - usedFrac))
     }
 }
