@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Celular com uma chave inglesa cruzando -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- corpo do celular -->
+    <path
+        android:fillColor="#0E1116"
+        android:pathData="M42,30h24a5,5 0,0 1,5 5v38a5,5 0,0 1,-5 5h-24a5,5 0,0 1,-5 -5v-38a5,5 0,0 1,5 -5z" />
+    <!-- tela -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M41,36h26v32h-26z" />
+    <!-- botão -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51,71h6a1.5,1.5 0,0 1,0 3h-6a1.5,1.5 0,0 1,0 -3z" />
+    <!-- chave inglesa -->
+    <path
+        android:fillColor="#FF8A3D"
+        android:strokeColor="#0E1116"
+        android:strokeWidth="2"
+        android:pathData="M64,40a8,8 0,0 0,-9.5 9.6l-11.7,11.7a3.5,3.5 0,0 0,5 5l11.7,-11.7a8,8 0,0 0,9.6 -9.5l-4.6,4.6l-4.2,-1.1l-1.1,-4.2z" />
+</vector>
