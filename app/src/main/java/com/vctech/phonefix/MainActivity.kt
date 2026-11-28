@@ -4,7 +4,9 @@ import android.os.Bundle
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
+import android.graphics.Color
 import kotlinx.coroutines.flow.MutableSharedFlow
 
 /** Repassa os botões físicos de volume para o teste de botões. */
@@ -16,7 +18,11 @@ object KeyBus {
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // App sempre claro: ícones escuros nas barras do sistema, mesmo com o celular no modo escuro.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+        )
         Results.init(this)
         setContent {
             PhoneFixTheme {

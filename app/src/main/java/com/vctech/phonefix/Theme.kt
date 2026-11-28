@@ -2,27 +2,42 @@ package com.vctech.phonefix
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-val Bg = Color(0xFF0E1116)
-val PanelBg = Color(0xFF171C24)
-val Panel2 = Color(0xFF212833)
-val Ink = Color(0xFFE9EDF2)
-val Muted = Color(0xFF98A2B0)
-val Brand = Color(0xFFFF8A3D)
-val PassColor = Color(0xFF34D17E)
-val FailColor = Color(0xFFFF5A5F)
-val WarnColor = Color(0xFFFFC542)
+// Paleta "bancada": papel cinza-quente, tinta preta, cobalto como sinal.
+val Bg = Color(0xFFECEBE6)
+val PanelBg = Color(0xFFFFFFFF)
+val Panel2 = Color(0xFFF3F2EE)
+val Line = Color(0xFFD9D7CF)
+val Ink = Color(0xFF15161A)
+val Muted = Color(0xFF6E6F73)
+val Brand = Color(0xFF2347F5)
+val PassColor = Color(0xFF14935A)
+val FailColor = Color(0xFFD8392B)
+val WarnColor = Color(0xFFC27C00)
 
-private val scheme = darkColorScheme(
-    primary = Brand,
-    onPrimary = Color(0xFF1A0E05),
-    secondary = Color(0xFF59C3FF),
+val Condensed = FontFamily(
+    Font(R.font.barlowcondensed_semibold, FontWeight.SemiBold),
+    Font(R.font.barlowcondensed_bold, FontWeight.Bold),
+)
+val Body = FontFamily(
+    Font(R.font.barlow_regular, FontWeight.Normal),
+    Font(R.font.barlow_medium, FontWeight.Medium),
+    Font(R.font.barlow_semibold, FontWeight.SemiBold),
+)
+
+private val scheme = lightColorScheme(
+    primary = Ink,
+    onPrimary = Color.White,
+    secondary = Brand,
+    onSecondary = Color.White,
     background = Bg,
     onBackground = Ink,
     surface = PanelBg,
@@ -30,19 +45,26 @@ private val scheme = darkColorScheme(
     surfaceVariant = Panel2,
     onSurfaceVariant = Muted,
     surfaceContainer = PanelBg,
-    surfaceContainerHigh = Panel2,
-    outline = Color(0xFF3A4350),
+    surfaceContainerHigh = PanelBg,
+    surfaceContainerHighest = Panel2,
+    outline = Line,
+    outlineVariant = Line,
     error = FailColor,
 )
 
 private val type = Typography(
-    headlineLarge = TextStyle(fontSize = 34.sp, fontWeight = FontWeight.Black, lineHeight = 38.sp),
-    headlineMedium = TextStyle(fontSize = 26.sp, fontWeight = FontWeight.Bold, lineHeight = 30.sp),
-    titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.Bold),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 23.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 20.sp),
-    labelLarge = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
+    displayLarge = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 72.sp, lineHeight = 68.sp),
+    displayMedium = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 52.sp, lineHeight = 50.sp),
+    headlineLarge = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.Bold, fontSize = 40.sp, lineHeight = 40.sp),
+    headlineMedium = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.SemiBold, fontSize = 30.sp, lineHeight = 32.sp),
+    titleLarge = TextStyle(fontFamily = Condensed, fontWeight = FontWeight.SemiBold, fontSize = 24.sp, lineHeight = 26.sp),
+    titleMedium = TextStyle(fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 21.sp),
+    titleSmall = TextStyle(fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 14.sp),
+    bodyLarge = TextStyle(fontFamily = Body, fontSize = 16.sp, lineHeight = 23.sp),
+    bodyMedium = TextStyle(fontFamily = Body, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontFamily = Body, fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontFamily = Body, fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
+    labelMedium = TextStyle(fontFamily = Body, fontWeight = FontWeight.Medium, fontSize = 13.sp),
 )
 
 @Composable

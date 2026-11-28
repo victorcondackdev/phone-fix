@@ -5,6 +5,15 @@ import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -139,109 +148,131 @@ private fun HomeScreen(
     onInfo: () -> Unit,
 ) {
     val total = TestId.entries.size
-    val done = Results.passed + Results.failed
+    val passed = Results.passed
+    val failed = Results.failed
+    val done = passed + failed
     var confirmReset by remember { mutableStateOf(false) }
 
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(160.dp),
-        modifier = Modifier
+    Column(
+        Modifier
             .fillMaxSize()
             .background(Bg)
-            .windowInsetsPadding(WindowInsets.statusBars),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .verticalScroll(rememberScrollState())
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Phone Fix", style = MaterialTheme.typography.headlineLarge, color = Brand)
+        // cabeçalho
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Phone Fix", style = MaterialTheme.typography.headlineLarge, color = Ink)
+                Text(
+                    "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
+                    style = MaterialTheme.typography.bodyMedium, color = Muted,
+                )
+            }
+            Box(
+                Modifier.size(44.dp).clip(Corner).border(1.dp, Line, Corner).background(PanelBg).clickable(onClick = onInfo),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Outlined.Info, contentDescription = "Informações do aparelho", tint = Ink) }
+        }
+
+        // desenho técnico + placar
+        Panel(padding = PaddingValues(start = 8.dp, end = 8.dp, top = 12.dp, bottom = 16.dp)) {
+            PhoneSchematic(Results.map.toMap(), onProbe = onTest)
+            HorizontalDivider(color = Line)
+            Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.Bottom) {
+                Text("$passed", style = MaterialTheme.typography.displayLarge, color = Ink)
+                Text("/$total", style = MaterialTheme.typography.headlineMedium, color = Muted,
+                    modifier = Modifier.padding(bottom = 8.dp))
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.padding(bottom = 8.dp).weight(1f)) {
+                    Text("aprovados", style = MaterialTheme.typography.titleMedium, color = Ink)
                     Text(
-                        "${Build.MANUFACTURER.replaceFirstChar { it.uppercase() }} ${Build.MODEL} · Android ${Build.VERSION.RELEASE}",
-                        color = Muted,
+                        when {
+                            done == 0 -> "Nenhum teste feito ainda"
+                            failed > 0 -> "$failed com defeito · ${total - done} pendentes"
+                            done < total -> "${total - done} pendentes"
+                            else -> "Diagnóstico completo"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (failed > 0) FailColor else Muted,
                     )
                 }
-                androidx.compose.material3.IconButton(onClick = onInfo) {
-                    Icon(Icons.Rounded.Info, contentDescription = "Informações do aparelho", tint = Muted)
-                }
             }
+            SegmentBar(TestId.entries.map { Results.get(it) })
         }
 
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            Panel {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text("${Results.passed}", style = MaterialTheme.typography.headlineLarge, color = PassColor)
-                    Text(" de $total OK", style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(bottom = 4.dp))
-                    Spacer(Modifier.weight(1f))
-                    if (Results.failed > 0) {
-                        Text("${Results.failed} com defeito", color = FailColor, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.padding(bottom = 6.dp))
-                    }
-                }
-                LinearProgressIndicator(
-                    progress = { done / total.toFloat() },
-                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
-                    color = if (Results.failed > 0) WarnColor else PassColor,
-                    trackColor = Panel2,
-                )
-                Spacer(Modifier.height(4.dp))
-                Button(onClick = onRunAll, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(16.dp)) {
-                    Icon(Icons.Rounded.PlayArrow, null)
-                    Spacer(Modifier.width(8.dp))
-                    Text("Diagnóstico completo", style = MaterialTheme.typography.titleMedium)
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = onReport, modifier = Modifier.weight(1f)) { Text("Relatório") }
-                    OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.weight(1f), enabled = done > 0) {
-                        Text("Zerar testes")
-                    }
-                }
-            }
+        BigButton(if (done == 0) "Iniciar diagnóstico completo" else "Rodar todos de novo", onClick = onRunAll)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GhostButton("Relatório", Modifier.weight(1f), onClick = onReport)
+            GhostButton("Zerar", Modifier.weight(1f), enabled = done > 0) { confirmReset = true }
         }
 
-        items(TestId.entries, key = { it.name }) { id -> TestCard(id) { onTest(id) } }
+        SectionTitle("Testes", note = "toque para abrir")
+        Panel(padding = PaddingValues(0.dp)) {
+            TestId.entries.forEachIndexed { i, id ->
+                if (i > 0) HorizontalDivider(color = Line, modifier = Modifier.padding(start = 56.dp))
+                TestRow(id) { onTest(id) }
+            }
+        }
+        Spacer(Modifier.height(8.dp))
     }
 
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            title = { Text("Zerar todos os testes?") },
+            containerColor = PanelBg,
+            shape = Corner,
+            title = { Text("Zerar todos os testes?", style = MaterialTheme.typography.titleLarge) },
             text = { Text("Use antes de diagnosticar outro aparelho ou depois de um reparo.") },
-            confirmButton = { TextButton(onClick = { Results.reset(); confirmReset = false }) { Text("Zerar") } },
-            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancelar") } },
+            confirmButton = { TextButton(onClick = { Results.reset(); confirmReset = false }) { Text("Zerar", color = FailColor) } },
+            dismissButton = { TextButton(onClick = { confirmReset = false }) { Text("Cancelar", color = Ink) } },
         )
     }
 }
 
+/** Barra com um segmento por teste, na ordem do diagnóstico. */
 @Composable
-private fun TestCard(id: TestId, onClick: () -> Unit) {
-    val s = Results.get(id)
-    Column(
-        Modifier
-            .clip(RoundedCornerShape(20.dp))
-            .background(PanelBg)
-            .clickable(onClick = onClick)
-            .heightIn(min = 150.dp)
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Box(
-            Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(Panel2),
-            contentAlignment = Alignment.Center,
-        ) { Icon(id.icon, null, tint = Brand) }
-        Text(id.title, style = MaterialTheme.typography.titleMedium)
-        Text(id.subtitle, style = MaterialTheme.typography.bodyMedium, color = Muted, maxLines = 2)
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StatusDot(s)
-            Spacer(Modifier.width(6.dp))
-            Text(
-                statusLabel(s),
-                style = MaterialTheme.typography.bodyMedium,
-                color = when (s) { Status.PASS -> PassColor; Status.FAIL -> FailColor; else -> Muted },
+private fun SegmentBar(statuses: List<Status>) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(8.dp), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+        statuses.forEach { s ->
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(if (s == Status.PENDING) Line else statusColor(s))
             )
         }
     }
 }
+
+@Composable
+private fun TestRow(id: TestId, onClick: () -> Unit) {
+    val s = Results.get(id)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(id.icon, null, tint = Ink, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(id.title, style = MaterialTheme.typography.titleMedium, color = Ink)
+            Text(id.subtitle, style = MaterialTheme.typography.bodySmall, color = Muted, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        }
+        Spacer(Modifier.width(10.dp))
+        if (s == Status.PENDING) Text("—", color = Muted, style = MaterialTheme.typography.titleMedium)
+        else Tag(statusLabel(s), statusColor(s))
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Muted)
+    }
+}
+
 
 fun buildReport(ctx: android.content.Context): String {
     val date = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.forLanguageTag("pt-BR")).format(Date())

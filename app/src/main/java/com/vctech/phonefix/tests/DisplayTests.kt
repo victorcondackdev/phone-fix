@@ -36,6 +36,10 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vctech.phonefix.BigButton
+import com.vctech.phonefix.Bg
+import com.vctech.phonefix.Brand
+import com.vctech.phonefix.Ink
+import com.vctech.phonefix.Line
 import com.vctech.phonefix.Hint
 import com.vctech.phonefix.ImmersiveMode
 import com.vctech.phonefix.Muted
@@ -126,7 +130,7 @@ fun TouchTest(onBack: () -> Unit, onResult: (Status) -> Unit) {
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF0B0D11))
+            .background(Bg)
             .onSizeChanged { size = it }
             .pointerInput(rows, cellW, cellH) {
                 awaitPointerEventScope {
@@ -152,13 +156,13 @@ fun TouchTest(onBack: () -> Unit, onResult: (Status) -> Unit) {
                 if (i >= filled.size) continue
                 val tl = Offset(c * cellW + gap, r * cellH + gap)
                 val sz = Size(cellW - gap * 2, cellH - gap * 2)
-                if (filled[i]) drawRect(PassColor.copy(alpha = 0.85f), tl, sz)
-                else drawRect(Color(0xFF3A4350), tl, sz, style = Stroke(1.dp.toPx()))
+                if (filled[i]) drawRect(Brand, tl, sz)
+                else drawRect(Line, tl, sz, style = Stroke(1.dp.toPx()))
             }
         }
         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(if (filled.isEmpty()) "0%" else "${count * 100 / filled.size}%",
-                fontSize = 56.sp, fontWeight = FontWeight.Black, color = Color.White.copy(alpha = 0.9f))
+                fontSize = 56.sp, fontWeight = FontWeight.Black, color = Ink)
             Text("Arraste o dedo por todos os quadrados", color = Muted, textAlign = TextAlign.Center)
             Text("Multitoque: $maxFingers ${if (maxFingers == 1) "dedo" else "dedos"} ao mesmo tempo",
                 color = Muted, fontSize = 13.sp)
