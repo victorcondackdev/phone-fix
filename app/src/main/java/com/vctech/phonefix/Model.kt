@@ -13,6 +13,9 @@ import androidx.compose.material.icons.rounded.Sensors
 import androidx.compose.material.icons.rounded.Speaker
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.SdStorage
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -32,10 +35,19 @@ enum class TestId(val title: String, val subtitle: String, val icon: ImageVector
     SENSORS("Sensores", "Movimento, bússola, proximidade, luz", Icons.Rounded.Sensors),
 }
 
+/** Ferramentas de manutenção: não entram na contagem de aprovados, mas vão para o relatório. */
+enum class ToolId(val title: String, val subtitle: String, val icon: ImageVector) {
+    STORAGE("Armazenamento", "Espaço, apps pesados, arquivos grandes e velocidade da memória", Icons.Rounded.SdStorage),
+    SECURITY("Segurança", "Apps suspeitos, permissões perigosas e ajustes de proteção", Icons.Rounded.Shield),
+    NETWORK("Rede e internet", "Sinal, latência e velocidade de download e upload", Icons.Rounded.Wifi),
+}
+
 /** Resultados dos testes, salvos no aparelho entre aberturas do app. */
 object Results {
     val map = mutableStateMapOf<TestId, Status>()
     val batterySummary = mutableStateOf<String?>(null)
+    /** Resumo de cada ferramenta para o relatório. */
+    val notes = mutableStateMapOf<ToolId, String>()
     private var prefs: SharedPreferences? = null
 
     fun init(ctx: Context) {
@@ -46,6 +58,12 @@ object Results {
                 .getOrDefault(Status.PENDING)
         }
         batterySummary.value = p.getString("battery_summary", null)
+        ToolId.entries.forEach { t -> p.getString("note_${t.name}", null)?.let { notes[t] = it } }
+    }
+
+    fun setNote(t: ToolId, text: String) {
+        notes[t] = text
+        prefs?.edit()?.putString("note_${t.name}", text)?.apply()
     }
 
     fun get(id: TestId) = map[id] ?: Status.PENDING
@@ -63,7 +81,11 @@ object Results {
     fun reset() {
         TestId.entries.forEach { set(it, Status.PENDING) }
         batterySummary.value = null
-        prefs?.edit()?.remove("battery_summary")?.apply()
+        notes.clear()
+        prefs?.edit()?.apply {
+            remove("battery_summary")
+            ToolId.entries.forEach { remove("note_${it.name}") }
+        }?.apply()
     }
 
     val passed get() = map.values.count { it == Status.PASS }

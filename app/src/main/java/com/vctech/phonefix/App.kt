@@ -67,6 +67,9 @@ import com.vctech.phonefix.tests.EarpieceTest
 import com.vctech.phonefix.tests.MicTest
 import com.vctech.phonefix.tests.ScreenTest
 import com.vctech.phonefix.tests.SensorsTest
+import com.vctech.phonefix.tests.StorageScreen
+import com.vctech.phonefix.tests.SecurityScreen
+import com.vctech.phonefix.tests.NetworkScreen
 import com.vctech.phonefix.tests.SpeakerTest
 import com.vctech.phonefix.tests.TouchTest
 import com.vctech.phonefix.tests.VibrationTest
@@ -80,6 +83,7 @@ sealed interface Route {
     data class Test(val id: TestId) : Route
     data object Report : Route
     data object Info : Route
+    data class Tool(val id: ToolId) : Route
 }
 
 @Composable
@@ -115,12 +119,20 @@ fun PhoneFixApp() {
             },
             onReport = { route = Route.Report },
             onInfo = { route = Route.Info },
+            onTool = { route = Route.Tool(it) },
         )
         is Route.Test -> key(r.id) {
             TestHost(r.id, onBack = goHome, onResult = { finish(r.id, it) })
         }
         Route.Report -> ReportScreen(onBack = goHome)
         Route.Info -> DeviceInfoScreen(onBack = goHome)
+        is Route.Tool -> key(r.id) {
+            when (r.id) {
+                ToolId.STORAGE -> StorageScreen(onBack = goHome)
+                ToolId.SECURITY -> SecurityScreen(onBack = goHome)
+                ToolId.NETWORK -> NetworkScreen(onBack = goHome)
+            }
+        }
     }
 }
 
@@ -146,6 +158,7 @@ private fun HomeScreen(
     onRunAll: () -> Unit,
     onReport: () -> Unit,
     onInfo: () -> Unit,
+    onTool: (ToolId) -> Unit,
 ) {
     val total = TestId.entries.size
     val passed = Results.passed
@@ -217,6 +230,14 @@ private fun HomeScreen(
                 TestRow(id) { onTest(id) }
             }
         }
+
+        SectionTitle("Manutenção")
+        Panel(padding = PaddingValues(0.dp)) {
+            ToolId.entries.forEachIndexed { i, t ->
+                if (i > 0) HorizontalDivider(color = Line, modifier = Modifier.padding(start = 56.dp))
+                ToolRow(t) { onTool(t) }
+            }
+        }
         Spacer(Modifier.height(8.dp))
     }
 
@@ -246,6 +267,30 @@ private fun SegmentBar(statuses: List<Status>) {
                     .background(if (s == Status.PENDING) Line else statusColor(s))
             )
         }
+    }
+}
+
+@Composable
+private fun ToolRow(t: ToolId, onClick: () -> Unit) {
+    val note = Results.notes[t]
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(t.icon, null, tint = Ink, modifier = Modifier.size(26.dp))
+        Spacer(Modifier.width(16.dp))
+        Column(Modifier.weight(1f)) {
+            Text(t.title, style = MaterialTheme.typography.titleMedium, color = Ink)
+            Text(
+                note ?: t.subtitle, style = MaterialTheme.typography.bodySmall,
+                color = if (note != null) Ink else Muted, maxLines = 2,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            )
+        }
+        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = Muted)
     }
 }
 
@@ -291,6 +336,13 @@ fun buildReport(ctx: android.content.Context): String {
         sb.appendLine()
         sb.appendLine("Bateria")
         sb.appendLine(it)
+    }
+    ToolId.entries.forEach { t ->
+        Results.notes[t]?.let {
+            sb.appendLine()
+            sb.appendLine(t.title)
+            sb.appendLine(it)
+        }
     }
     sb.appendLine()
     sb.appendLine("Resultado: ${Results.passed} de ${TestId.entries.size} OK, ${Results.failed} com defeito")
